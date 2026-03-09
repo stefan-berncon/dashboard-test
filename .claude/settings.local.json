@@ -9,7 +9,24 @@
       "Bash(npm run:*)",
       "Bash(cmd:*)",
       "Bash(ping:*)",
-      "Bash(git:*)"
+      "Bash(git:*)",
+      "Bash(gh repo:*)",
+      "Bash(gh auth:*)",
+      "Bash(grep:*)",
+      "Bash(node:*)",
+      "Bash(python3:*)",
+      "Bash(mkdir:*)",
+      "Bash(do cp:*)",
+      "Bash(/c/Claude/dashboard_test/frontend/node_modules/.bin/tsc:*)",
+      "Read(//c/Users/stefa/AppData/Local/Programs/**)",
+      "Bash(ls /c/Python*)",
+      "Read(//c/Users/stefa/miniconda3/**)",
+      "Read(//c/Users/stefa/anaconda3/**)",
+      "Bash(cmd.exe /c \"where python 2>nul\")",
+      "Bash(cmd.exe /c \"where py 2>nul\")",
+      "Read(//c/ProgramData/**)",
+      "Bash(wsl:*)",
+      "Bash(cmd.exe:*)"
     ]
   }
 }

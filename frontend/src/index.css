@@ -1,0 +1,134 @@
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap");
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* Brand colors */
+  --color-accent: #2DD4A8;
+  --color-accent-dark: #1DB88E;
+  --color-accent-light: #ECFDF5;
+  --color-background: #F8F9FC;
+  --color-surface: #FFFFFF;
+  --color-border: #E8ECF4;
+  --color-text-primary: #0F1729;
+  --color-text-secondary: #64748B;
+  --color-text-muted: #94A3B8;
+
+  /* Shadows */
+  --shadow-card: 0 1px 3px 0 rgba(15, 23, 41, 0.06), 0 1px 2px -1px rgba(15, 23, 41, 0.04);
+  --shadow-card-hover: 0 8px 24px 0 rgba(15, 23, 41, 0.10), 0 2px 6px -1px rgba(15, 23, 41, 0.06);
+
+  /* Animations */
+  --animate-fade-up: fadeUp 0.4s ease-out both;
+  --animate-fade-in: fadeIn 0.3s ease-out both;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: #F8F9FC;
+  font-family: var(--font-display);
+  color: #0F1729;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ── react-grid-layout overrides ───────────────────────────────────────────── */
+
+/* Resize handle — dot grip, visible on card hover only.
+   Keep the hit area always active (opacity:1 on element) but hide dots by default. */
+.react-grid-item > .react-resizable-handle {
+  opacity: 1 !important;            /* keep hit area active at all times    */
+  width: 40px !important;           /* larger hit area                      */
+  height: 40px !important;
+  background-image: none !important;
+}
+
+.react-grid-item > .react-resizable-handle::after {
+  content: '' !important;
+  position: absolute !important;
+  right: 10px !important;
+  bottom: 10px !important;
+  width: 3px !important;
+  height: 3px !important;
+  border-radius: 50% !important;
+  /* Kill RGL's default L-bracket border */
+  border-right: none !important;
+  border-bottom: none !important;
+  background: #94A3B8 !important;
+  box-shadow:
+    -6px   0px 0 0 #94A3B8,
+    -12px  0px 0 0 #94A3B8,
+     0px  -6px 0 0 #94A3B8,
+    -6px  -6px 0 0 #94A3B8,
+     0px -12px 0 0 #94A3B8 !important;
+  opacity: 0 !important;
+  transition: opacity 0.15s ease;
+}
+
+/* Show dots when hovering anywhere on the card (.react-grid-item) */
+.react-grid-item:hover > .react-resizable-handle::after {
+  opacity: 0.7 !important;
+}
+
+/* sw handle: reset RGL's rotation (not needed for dot style), anchor to bottom-left */
+.react-grid-item > .react-resizable-handle.react-resizable-handle-sw {
+  transform: none !important;
+}
+
+.react-grid-item > .react-resizable-handle.react-resizable-handle-sw::after {
+  right: auto !important;
+  left: 10px !important;
+  bottom: 10px !important;
+  /* Mirror the se dot pattern: dots extend rightward and upward */
+  box-shadow:
+     6px   0px 0 0 #94A3B8,
+    12px   0px 0 0 #94A3B8,
+     0px  -6px 0 0 #94A3B8,
+     6px  -6px 0 0 #94A3B8,
+     0px -12px 0 0 #94A3B8 !important;
+}
+
+/* While actively dragging or resizing */
+.react-grid-item.react-draggable-dragging,
+.react-grid-item.resizing {
+  z-index: 100;
+  box-shadow: 0 20px 40px rgba(15, 23, 41, 0.15);
+}
+
+.react-grid-item.react-grid-placeholder {
+  background: #2DD4A8;
+  opacity: 0.12;
+  border-radius: 12px;
+  border: 2px dashed #2DD4A8;
+}

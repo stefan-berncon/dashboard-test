@@ -26,7 +26,7 @@ MVP with mock data — no Bexio API integration yet. Focus entirely on the dashb
 **Out of scope (later phases):**
 - Bexio OAuth & API integration (Phase 3)
 - FastAPI backend + PostgreSQL (Phase 2)
-- Drag & Drop / Resize (future — data model is prepared for it)
+- Drag & Drop / Resize: **implemented in Phase 1** via react-grid-layout
 - Chart configuration options (timeframe, filters)
 - User authentication / multi-tenancy
 
@@ -230,20 +230,41 @@ Navigated to via "Neuer Chart" button. Full page — NOT a modal.
 
 ```typescript
 interface WidgetLayout {
-  id: string;        // unique instance id
+  id: string;         // unique instance id
   templateId: string; // reference to template catalog
-  order: number;      // display order
+  order: number;      // insertion order (used as fallback)
   size: 'kpi' | 'half' | 'third' | 'full';
-  // Future: x, y, w, h for react-grid-layout
+  // react-grid-layout position (lg breakpoint, 12-col grid)
+  x: number;
+  y: number;
+  w: number;
+  h: number;
 }
 
 interface DashboardState {
   widgets: WidgetLayout[];
   addWidget: (templateId: string) => void;
   removeWidget: (id: string) => void;
-  reorderWidgets: (ids: string[]) => void; // future
+  reorderWidgets: (ids: string[]) => void;
+  updateLayout: (layout: Array<{ i: string; x: number; y: number; w: number; h: number }>) => void;
 }
 ```
+
+**Grid defaults (12-col, rowHeight=60px):**
+
+| Size    | w  | h | px height |
+|---------|-----|---|-----------|
+| `kpi`   | 2   | 4 | ~264px    |
+| `half`  | 6   | 7 | ~468px    |
+| `third` | 4   | 7 | ~468px    |
+| `full`  | 12  | 7 | ~468px    |
+
+**Drag & Drop / Resize:** Implemented via `react-grid-layout` (ResponsiveGridLayout).
+- Drag handle: card header (title row)
+- Resize handle: bottom-right corner, visible on hover
+- Layout persisted in Zustand store (localStorage key: `bits-baer-dashboard-v2`)
+- Responsive: `lg=12 cols (≥1200px)`, `md=6 cols (≥768px)`, `sm=1 col`
+- ECharts instances auto-resize via `window.resize` event on `onResizeStop`
 
 ### Template Catalog
 
