@@ -1,0 +1,44 @@
+{
+  "header": {
+    "addChart": "Neuer Chart",
+    "back": "Zurück",
+    "menu": "Menü"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "emptyTitle": "Noch keine Charts im Dashboard",
+    "emptyMessage": "Fügen Sie Ihren ersten Chart hinzu, um Ihre Daten zu visualisieren.",
+    "addChart": "Chart hinzufügen"
+  },
+  "picker": {
+    "title": "Chart Templates",
+    "subtitle": "{{total}} Templates · {{free}} kostenlos",
+    "searchPlaceholder": "Suchen...",
+    "moduleFilter": "bexio Modul",
+    "vizFilter": "Visualisierung",
+    "emptyFilter": "Keine Templates für diese Filterauswahl.",
+    "add": "Hinzufügen",
+    "added": "Hinzugefügt",
+    "upgrade": "Upgrade",
+    "more": "mehr…",
+    "less": "weniger"
+  },
+  "kpi": {
+    "netSales": "Total net sales",
+    "customerLTV": "Customer Lifetime Value",
+    "totalProducts": "Total sold products",
+    "workedHours": "Total worked hours",
+    "billedHours": "Total billed hours",
+    "period": "Last year (Jan 1, {{year}} – Dec 31, {{year}})"
+  },
+  "chart": {
+    "revenueByMonth": "Umsatz nach Monat",
+    "salesByCountry": "Umsatz nach Land (Karte)",
+    "salesByCustomer": "Umsatz nach Kunde",
+    "salesByProduct": "Umsatz nach Produkt",
+    "monthlySalesByCustomer": "Monatlicher Umsatz nach Kunde",
+    "hoursByProject": "Stunden nach Projekt",
+    "period": "Letztes Jahr (1. Jan. – 31. Dez. {{year}})",
+    "remove": "Entfernen"
+  }
+}
