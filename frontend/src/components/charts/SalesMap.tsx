@@ -22,7 +22,7 @@ export function SalesMap({ data }: SalesMapProps) {
   const colors = colorByName(data.map((d) => ({ name: d.country, value: d.value })));
 
   const option = {
-    grid: { top: 8, right: 24, bottom: 8, left: 120 },
+    grid: { top: 8, right: 8, bottom: 8, left: 8, containLabel: true },
     tooltip: {
       trigger: 'axis',
       axisPointer: { type: 'shadow' },
@@ -30,6 +30,7 @@ export function SalesMap({ data }: SalesMapProps) {
         const p = params[0];
         return `${p.name}<br/>CHF ${p.value.toLocaleString('de-CH')}`;
       },
+      appendToBody: true,
       backgroundColor: '#0F1729',
       borderColor: '#0F1729',
       textStyle: { color: '#FFFFFF', fontSize: 12 },

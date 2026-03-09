@@ -72,7 +72,7 @@ function ChartWidgetCard({ widget, template, onRemove }: { widget: WidgetLayout;
   const subtitle = `Letztes Jahr (1. Jan. – 31. Dez. 2024)`;
 
   return (
-    <ChartCard title={template.title} subtitle={subtitle} onRemove={onRemove}>
+    <ChartCard widgetId={widget.id} title={template.title} subtitle={subtitle} onRemove={onRemove}>
       {isLoading || !data ? (
         <div className="flex items-center justify-center h-[280px]">
           <div className="space-y-3 w-full px-4">

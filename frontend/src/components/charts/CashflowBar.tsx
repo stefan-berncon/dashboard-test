@@ -8,16 +8,17 @@ interface CashflowBarProps {
 
 export function CashflowBar({ data }: CashflowBarProps) {
   const option = {
-    grid: { top: 8, right: 16, bottom: 64, left: 56 },
+    grid: { top: 8, right: 8, bottom: 36, left: 8, containLabel: true },
     tooltip: {
       trigger: 'axis',
       axisPointer: { type: 'shadow' },
+      appendToBody: true,
       backgroundColor: '#0F1729',
       borderColor: '#0F1729',
       textStyle: { color: '#FFFFFF', fontSize: 12 },
     },
     legend: {
-      bottom: 0,
+      bottom: 4,
       textStyle: { color: '#64748B', fontSize: 11 },
       itemWidth: 10,
       itemHeight: 10,

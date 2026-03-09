@@ -1,4 +1,5 @@
 export { RevenueChart } from './RevenueChart';
+export { DonutChart } from './DonutChart';
 export { CustomerDonut } from './CustomerDonut';
 export { ProductBar } from './ProductBar';
 export { MonthlySalesBar } from './MonthlySalesBar';

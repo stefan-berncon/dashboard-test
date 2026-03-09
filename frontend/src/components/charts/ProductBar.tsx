@@ -1,17 +1,19 @@
 import ReactECharts from 'echarts-for-react';
 import type { CategoryData } from '../../data/types';
-import { colorByName, formatAxisCHF } from '../../lib/formatters';
+import { colorByName, formatAxisCHF, CHART_COLORS } from '../../lib/formatters';
 
 interface ProductBarProps {
   data: CategoryData[];
+  primaryColor?: string;
 }
 
-export function ProductBar({ data }: ProductBarProps) {
+export function ProductBar({ data, primaryColor }: ProductBarProps) {
   const sorted = [...data].sort((a, b) => a.value - b.value);
-  const colors = colorByName(data);
+  const palette = primaryColor ? [primaryColor, ...CHART_COLORS.slice(1)] : CHART_COLORS;
+  const colors = colorByName(data, palette);
 
   const option = {
-    grid: { top: 8, right: 24, bottom: 8, left: 140 },
+    grid: { top: 8, right: 8, bottom: 8, left: 8, containLabel: true },
     tooltip: {
       trigger: 'axis',
       axisPointer: { type: 'shadow' },
@@ -19,6 +21,7 @@ export function ProductBar({ data }: ProductBarProps) {
         const p = params[0];
         return `${p.name}<br/>CHF ${p.value.toLocaleString('de-CH')}`;
       },
+      appendToBody: true,
       backgroundColor: '#0F1729',
       borderColor: '#0F1729',
       textStyle: { color: '#FFFFFF', fontSize: 12 },

@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import 'react-grid-layout/css/styles.css';
 
 import { useDashboard } from '../../hooks/useDashboard';
+import { useDashboardStore } from '../../store/dashboardStore';
 import { apiDataProvider as mockDataProvider } from '../../data/api';
 import { DEFAULT_PERIOD } from '../../lib/formatters';
 import { CUSTOMER_SERIES_KEYS } from '../../data/mock/customers';
@@ -30,13 +31,14 @@ const KPI_SOURCES = new Set<string>(['getNetSales', 'getCustomerLTV', 'getTotalP
 
 function KpiWidget({ widget, template, onRemove }: { widget: WidgetLayout; template: ChartTemplate; onRemove: () => void }) {
   const src = KPI_SOURCES.has(template.dataSource) ? (template.dataSource as KpiDataSource) : null;
+  const showYoy = useDashboardStore((s) => s.widgetYoy[widget.id] ?? false);
   const { data, isLoading } = useQuery<KpiValue>({
     queryKey: ['kpi', widget.templateId],
     queryFn: () => src ? mockDataProvider[src](DEFAULT_PERIOD) : Promise.reject(new Error('invalid')),
     enabled: !!src,
     staleTime: 5 * 60 * 1000,
   });
-  return <KpiCard template={template} data={data} isLoading={isLoading} onRemove={onRemove} />;
+  return <KpiCard widgetId={widget.id} template={template} data={data} isLoading={isLoading} onRemove={onRemove} showYoy={showYoy} />;
 }
 
 // ─── Chart widget ─────────────────────────────────────────────────────────────
@@ -56,27 +58,29 @@ function fetchChartData(dataSource: string): Promise<ChartData> {
   }
 }
 
-function ChartContent({ dataSource, data }: { dataSource: string; data: ChartData }) {
+function ChartContent({ dataSource, data, primaryColor, showYoy }: { dataSource: string; data: ChartData; primaryColor?: string; showYoy?: boolean }) {
   switch (dataSource) {
-    case 'getRevenueByMonth':         return <RevenueChart data={data as TimeSeriesData[]} />;
+    case 'getRevenueByMonth':         return <RevenueChart data={data as TimeSeriesData[]} primaryColor={primaryColor} showYoy={showYoy} />;
     case 'getSalesByCountry':         return <SalesMap data={data as GeoData[]} />;
-    case 'getSalesByCustomer':        return <CustomerDonut data={data as CategoryData[]} />;
-    case 'getSalesByProduct':         return <ProductBar data={data as CategoryData[]} />;
-    case 'getMonthlySalesByCustomer': return <MonthlySalesBar data={data as StackedTimeSeriesData[]} seriesKeys={CUSTOMER_SERIES_KEYS} />;
-    case 'getHoursByProject':         return <HoursArea data={data as StackedTimeSeriesData[]} seriesKeys={PROJECT_SERIES_KEYS} />;
+    case 'getSalesByCustomer':        return <CustomerDonut data={data as CategoryData[]} primaryColor={primaryColor} />;
+    case 'getSalesByProduct':         return <ProductBar data={data as CategoryData[]} primaryColor={primaryColor} />;
+    case 'getMonthlySalesByCustomer': return <MonthlySalesBar data={data as StackedTimeSeriesData[]} seriesKeys={CUSTOMER_SERIES_KEYS} showYoy={showYoy} />;
+    case 'getHoursByProject':         return <HoursArea data={data as StackedTimeSeriesData[]} seriesKeys={PROJECT_SERIES_KEYS} showYoy={showYoy} />;
     case 'getCashflow':               return <CashflowBar data={data as StackedTimeSeriesData[]} />;
     default: return <div className="flex items-center justify-center h-full text-sm" style={{ color: '#94A3B8' }}>Kein Chart verfügbar</div>;
   }
 }
 
 function ChartWidget({ widget, template, onRemove }: { widget: WidgetLayout; template: ChartTemplate; onRemove: () => void }) {
+  const primaryColor = useDashboardStore((s) => s.widgetColors[widget.id]);
+  const showYoy = useDashboardStore((s) => s.widgetYoy[widget.id] ?? false);
   const { data, isLoading } = useQuery<ChartData>({
     queryKey: ['chartData', widget.templateId],
     queryFn: () => fetchChartData(template.dataSource),
     staleTime: 5 * 60 * 1000,
   });
   return (
-    <ChartCard title={template.title} subtitle="Letztes Jahr (1. Jan. – 31. Dez. 2024)" onRemove={onRemove}>
+    <ChartCard widgetId={widget.id} title={template.title} subtitle="Letztes Jahr (1. Jan. – 31. Dez. 2024)" onRemove={onRemove}>
       {isLoading || !data ? (
         <div className="flex items-center justify-center h-full">
           <div className="space-y-3 w-full px-4">
@@ -85,7 +89,7 @@ function ChartWidget({ widget, template, onRemove }: { widget: WidgetLayout; tem
           </div>
         </div>
       ) : (
-        <ChartContent dataSource={template.dataSource} data={data} />
+        <ChartContent dataSource={template.dataSource} data={data} primaryColor={primaryColor} showYoy={showYoy} />
       )}
     </ChartCard>
   );

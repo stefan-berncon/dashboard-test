@@ -46,11 +46,11 @@ export const CHART_COLORS: string[] = [
 ];
 
 /** Returns a map from item name → color, assigning CHART_COLORS in descending value order. */
-export function colorByName(items: { name: string; value: number }[]): Map<string, string> {
+export function colorByName(items: { name: string; value: number }[], palette = CHART_COLORS): Map<string, string> {
   return new Map(
     [...items]
       .sort((a, b) => b.value - a.value)
-      .map((item, i) => [item.name, CHART_COLORS[Math.min(i, CHART_COLORS.length - 1)]])
+      .map((item, i) => [item.name, palette[Math.min(i, palette.length - 1)]])
   );
 }
 
@@ -68,6 +68,15 @@ export function seriesColorsByTotal(
       })
       .map((key, i) => [key, CHART_COLORS[Math.min(i, CHART_COLORS.length - 1)]])
   );
+}
+
+/**
+ * Deterministic "previous year" value: applies a 5–20% reduction based on index.
+ * Same index always produces the same reduction — no flickering on re-render.
+ */
+export function prevYearValue(value: number, index: number): number {
+  const reduction = 0.05 + ((index * 7 + 3) % 16) / 100;
+  return Math.round(value * (1 - reduction));
 }
 
 export const DEFAULT_PERIOD = {

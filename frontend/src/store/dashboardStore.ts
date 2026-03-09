@@ -13,10 +13,15 @@ interface GridItem {
 
 interface DashboardStore {
   widgets: WidgetLayout[];
+  widgetColors: Record<string, string>;
+  widgetYoy: Record<string, boolean>;
   addWidget: (templateId: string) => void;
   removeWidget: (id: string) => void;
+  duplicateWidget: (id: string) => void;
   reorderWidgets: (ids: string[]) => void;
   updateLayout: (layout: GridItem[]) => void;
+  setWidgetColor: (id: string, color: string) => void;
+  toggleWidgetYoy: (id: string) => void;
 }
 
 // Default w/h per size type (lg, 12-col grid, rowHeight=60)
@@ -63,6 +68,8 @@ export const useDashboardStore = create<DashboardStore>()(
   persist(
     (set, get) => ({
       widgets: defaultWidgets,
+      widgetColors: {},
+      widgetYoy: {},
 
       addWidget: (templateId: string) => {
         const template = getTemplateById(templateId);
@@ -90,6 +97,19 @@ export const useDashboardStore = create<DashboardStore>()(
         set((state) => ({ widgets: state.widgets.filter((w) => w.id !== id) }));
       },
 
+      duplicateWidget: (id: string) => {
+        const widget = get().widgets.find((w) => w.id === id);
+        if (!widget) return;
+        const maxY = get().widgets.reduce((max, w) => Math.max(max, w.y + w.h), 0);
+        const maxOrder = get().widgets.reduce((max, w) => Math.max(max, w.order), -1);
+        set((state) => ({
+          widgets: [
+            ...state.widgets,
+            { ...widget, id: crypto.randomUUID(), order: maxOrder + 1, x: 0, y: maxY },
+          ],
+        }));
+      },
+
       reorderWidgets: (ids: string[]) => {
         set((state) => {
           const reordered = ids
@@ -110,15 +130,31 @@ export const useDashboardStore = create<DashboardStore>()(
           }),
         }));
       },
+
+      setWidgetColor: (id: string, color: string) => {
+        set((state) => ({ widgetColors: { ...state.widgetColors, [id]: color } }));
+      },
+
+      toggleWidgetYoy: (id: string) => {
+        set((state) => ({
+          widgetYoy: { ...state.widgetYoy, [id]: !(state.widgetYoy[id] ?? false) },
+        }));
+      },
     }),
     {
       name: 'bits-baer-dashboard-v2',
-      version: 1,
+      version: 3,
       migrate: (persisted: unknown, version: number) => {
-        const state = persisted as { widgets?: WidgetLayout[] };
+        const state = persisted as {
+          widgets?: WidgetLayout[];
+          widgetColors?: Record<string, string>;
+          widgetYoy?: Record<string, boolean>;
+        };
         if (version === 0 && state.widgets) {
-          return { ...state, widgets: assignDefaultPositions(state.widgets) };
+          return { ...state, widgets: assignDefaultPositions(state.widgets), widgetColors: {}, widgetYoy: {} };
         }
+        if (version === 1) return { ...state, widgetColors: {}, widgetYoy: {} };
+        if (version === 2) return { ...state, widgetYoy: {} };
         return state;
       },
     }

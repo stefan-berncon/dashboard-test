@@ -1,16 +1,23 @@
 import type { ReactNode } from 'react';
-import { X, Info } from 'lucide-react';
+import { Info } from 'lucide-react';
+import { WidgetActions } from './WidgetActions';
+import { CHART_COLORS } from '../../lib/formatters';
+import { useDashboardStore } from '../../store/dashboardStore';
 
 interface ChartCardProps {
+  widgetId: string;
   title: string;
   subtitle?: string;
   onRemove: () => void;
   children: ReactNode;
 }
 
-export function ChartCard({ title, subtitle, onRemove, children }: ChartCardProps) {
+export function ChartCard({ widgetId, title, subtitle, onRemove, children }: ChartCardProps) {
+  const storedColor = useDashboardStore((s) => s.widgetColors[widgetId]);
+  const activeColor = storedColor ?? CHART_COLORS[0];
   return (
     <div
+      data-export-card={widgetId}
       className="group relative rounded-xl border bg-white flex flex-col h-full transition-all duration-200"
       style={{
         borderColor: '#E8ECF4',
@@ -25,15 +32,7 @@ export function ChartCard({ title, subtitle, onRemove, children }: ChartCardProp
           '0 1px 3px 0 rgba(15,23,41,0.06)';
       }}
     >
-      {/* Remove button — excluded from drag */}
-      <button
-        onClick={onRemove}
-        className="no-drag cursor-default absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded-md hover:bg-red-50 z-10"
-        title="Entfernen"
-        aria-label="Widget entfernen"
-      >
-        <X className="w-3.5 h-3.5" style={{ color: '#94A3B8' }} />
-      </button>
+      <WidgetActions widgetId={widgetId} title={title} color={activeColor} onRemove={onRemove} />
 
       {/* Header — drag handle */}
       <div className="drag-handle cursor-grab active:cursor-grabbing px-5 pt-4 pb-2">
@@ -61,7 +60,7 @@ export function ChartCard({ title, subtitle, onRemove, children }: ChartCardProp
       </div>
 
       {/* Chart content — excluded from drag so chart interactions work */}
-      <div className="no-drag cursor-default px-3 pb-4 flex-1 min-h-0">
+      <div className="no-drag cursor-default px-4 pb-3 flex-1 min-h-0">
         {children}
       </div>
     </div>

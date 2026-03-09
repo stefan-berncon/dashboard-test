@@ -1,12 +1,16 @@
-import { X, TrendingUp, TrendingDown, Info } from 'lucide-react';
+import { TrendingUp, TrendingDown, Info } from 'lucide-react';
 import type { KpiValue, ChartTemplate } from '../../data/types';
 import { formatCHF, formatNumber, formatPercent } from '../../lib/formatters';
+import { WidgetActions } from './WidgetActions';
+import { useDashboardStore } from '../../store/dashboardStore';
 
 interface KpiCardProps {
+  widgetId: string;
   template: ChartTemplate;
   data: KpiValue | undefined;
   isLoading: boolean;
   onRemove: () => void;
+  showYoy?: boolean;
 }
 
 function formatKpiValue(value: number, unit: string): string {
@@ -14,11 +18,14 @@ function formatKpiValue(value: number, unit: string): string {
   return `${formatNumber(value)} ${unit}`;
 }
 
-export function KpiCard({ template, data, isLoading, onRemove }: KpiCardProps) {
+export function KpiCard({ widgetId, template, data, isLoading, onRemove, showYoy }: KpiCardProps) {
   const isPositive = (data?.trend ?? 0) >= 0;
+  const storedColor = useDashboardStore((s) => s.widgetColors[widgetId]);
+  const valueColor = storedColor ?? '#2DD4A8';
 
   return (
     <div
+      data-export-card={widgetId}
       className="drag-handle cursor-grab active:cursor-grabbing group relative rounded-xl border bg-white h-full transition-all duration-200 p-5 flex flex-col gap-3 min-w-0"
       style={{
         borderColor: '#E8ECF4',
@@ -33,15 +40,7 @@ export function KpiCard({ template, data, isLoading, onRemove }: KpiCardProps) {
           '0 1px 3px 0 rgba(15,23,41,0.06)';
       }}
     >
-      {/* Remove button — excluded from drag */}
-      <button
-        onClick={onRemove}
-        className="no-drag cursor-default absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded-md hover:bg-red-50"
-        title="Entfernen"
-        aria-label="Widget entfernen"
-      >
-        <X className="w-3.5 h-3.5" style={{ color: '#94A3B8' }} />
-      </button>
+      <WidgetActions widgetId={widgetId} title={template.title} color={valueColor} onRemove={onRemove} />
 
       {/* 1. Title */}
       <p
@@ -77,22 +76,24 @@ export function KpiCard({ template, data, isLoading, onRemove }: KpiCardProps) {
           {/* 3. Value */}
           <p
             className="text-2xl font-bold leading-none truncate"
-            style={{ color: '#2DD4A8', fontFamily: 'var(--font-mono)' }}
+            style={{ color: valueColor, fontFamily: 'var(--font-mono)' }}
           >
             {formatKpiValue(data.value, data.unit)}
           </p>
 
-          {/* 4. Trend */}
-          <span
-            className="inline-flex items-center gap-1 text-xs font-semibold px-1.5 py-0.5 rounded-md self-start"
-            style={{
-              backgroundColor: isPositive ? '#ECFDF5' : '#FEF2F2',
-              color: isPositive ? '#059669' : '#DC2626',
-            }}
-          >
-            {isPositive ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
-            {formatPercent(data.trend)}
-          </span>
+          {/* 4. Trend — only visible when Vorjahresvergleich is on */}
+          {showYoy && (
+            <span
+              className="inline-flex items-center gap-1 text-sm font-semibold px-1.5 py-1 rounded-md self-start"
+              style={{
+                backgroundColor: isPositive ? '#ECFDF5' : '#FEF2F2',
+                color: isPositive ? '#059669' : '#DC2626',
+              }}
+            >
+              {isPositive ? <TrendingUp className="w-3.5 h-3.5" /> : <TrendingDown className="w-3.5 h-3.5" />}
+              {formatPercent(data.trend)}
+            </span>
+          )}
         </>
       )}
     </div>

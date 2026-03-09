@@ -54,6 +54,7 @@ function KpiCardWrapper({
   return (
     <KpiCard
       key={widgetId}
+      widgetId={widgetId}
       template={template}
       data={data}
       isLoading={isLoading}
